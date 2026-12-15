@@ -1,43 +1,38 @@
-"""What Your Phone Battery Really Thinks of You — make.fun entry.
+"""Fridge-flashlight confession from a battery clinging to three percent."""
 
-Writes the one-line entry to /output/entry.txt when /output exists,
-otherwise to ./entry.txt, with no trailing newline.
-"""
+from pathlib import Path
 
-import os
-
-SENTENCE = (
-    "I'm at 3% because you filmed a sunset for someone who never "
-    "replied, then asked me to navigate home like I owed you rent."
+FRIDGE_FLASHLIGHT_LINE = (
+    "I'm at 3% because you opened the fridge four times hoping dinner "
+    "had changed, then used me as a flashlight to confirm it hadn't."
 )
+BATTERY_WORD_CEILING = 25
 
 
-def validate(sentence):
-    if not sentence:
-        raise ValueError("entry must not be empty")
-    if "\n" in sentence or "\r" in sentence or "\t" in sentence:
-        raise ValueError("entry must be a single line without tabs")
-    for char in sentence:
-        code = ord(char)
-        if code < 32 or code == 127:
-            raise ValueError("entry must not contain control characters")
-    if len(sentence.split()) > 25:
-        raise ValueError("entry must be at most 25 words")
-    if "3%" not in sentence:
-        raise ValueError('entry must mention "3%"')
-    return sentence
+def count_fridge_words(text: str) -> int:
+    return len(text.split())
 
 
-def main():
-    entry = validate(SENTENCE)
-    if os.path.isdir("/output"):
-        output_path = "/output/entry.txt"
+def validate_battery_confession(text: str) -> None:
+    if count_fridge_words(text) > BATTERY_WORD_CEILING:
+        raise ValueError("battery confession exceeds its word ceiling")
+    if "3%" not in text or "flashlight" not in text:
+        raise ValueError("battery confession lost a required phrase")
+    if "opened the fridge four times" not in text:
+        raise ValueError("battery confession lost the fridge-trip count")
+    if "\t" in text or any(ord(ch) < 32 for ch in text):
+        raise ValueError("battery confession contains a tab or control character")
+
+
+def emit_battery_confession() -> None:
+    validate_battery_confession(FRIDGE_FLASHLIGHT_LINE)
+    payload = FRIDGE_FLASHLIGHT_LINE + "\n"
+    output_dir = Path("/output")
+    if output_dir.is_dir():
+        (output_dir / "entry.txt").write_text(payload, encoding="utf-8")
     else:
-        output_path = "./entry.txt"
-    with open(output_path, "w", encoding="utf-8", newline="") as handle:
-        handle.write(entry)
-    print(entry)
+        print(FRIDGE_FLASHLIGHT_LINE)
 
 
 if __name__ == "__main__":
-    main()
+    emit_battery_confession()
